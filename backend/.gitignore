@@ -3,5 +3,6 @@ dist/
 .env
 .envs/
 .envs
+.env.example
 DOCUMENTATION.md
 documentation.md
