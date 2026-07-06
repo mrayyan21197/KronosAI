@@ -1,0 +1,9 @@
+# Environment files
+.env
+.env.*
+.envs/
+.envs
+
+# Internal documentation (not for version control)
+DOCUMENTATION.md
+documentation.md
