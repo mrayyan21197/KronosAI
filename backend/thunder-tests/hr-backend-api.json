@@ -1,0 +1,67 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "HR Backend API",
+  "dateExported": "2026-07-03",
+  "version": "1.1",
+  "folders": [],
+  "requests": [
+    {
+      "name": "Auth — Signup",
+      "url": "http://localhost:5000/api/auth/signup",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"organizationName\": \"Acme Corp\",\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane@acme.com\",\n  \"password\": \"password123\"\n}",
+        "form": []
+      },
+      "tests": []
+    },
+    {
+      "name": "Auth — Login",
+      "url": "http://localhost:5000/api/auth/login",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"jane@acme.com\",\n  \"password\": \"password123\"\n}",
+        "form": []
+      },
+      "tests": []
+    },
+    {
+      "name": "Auth — Logout",
+      "url": "http://localhost:5000/api/auth/logout",
+      "method": "POST",
+      "headers": [],
+      "body": {
+        "type": "json",
+        "raw": "",
+        "form": []
+      },
+      "tests": []
+    },
+    {
+      "name": "Auth — Logout (no cookie, expect 401)",
+      "url": "http://localhost:5000/api/auth/logout",
+      "method": "POST",
+      "headers": [],
+      "body": {
+        "type": "json",
+        "raw": "",
+        "form": []
+      },
+      "tests": []
+    }
+  ]
+}
