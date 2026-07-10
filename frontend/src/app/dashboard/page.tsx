@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { LayoutGroup } from "framer-motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isAxiosError } from "axios";
@@ -10,12 +9,14 @@ import { useAuthStore } from "@/store/auth.store";
 import { StatsGrid } from "./components/StatsGrid";
 import { KanbanColumn } from "./components/KanbanColumn";
 import { CandidateDrawer } from "./components/CandidateDrawer";
+import { HrHeader } from "./components/HrHeader";
+import { useHrShell } from "./components/hr-shell-context";
 import { PIPELINE_COLUMNS, type PipelineStatus } from "./components/pipeline-config";
 
 export default function DashboardPage() {
-  const user = useAuthStore((state) => state.user);
   const organization = useAuthStore((state) => state.organization);
-  const logout = useAuthStore((state) => state.logout);
+  const user = useAuthStore((state) => state.user);
+  const { searchQuery, refreshToken } = useHrShell();
 
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -50,7 +51,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     void loadData();
-  }, [loadData]);
+  }, [loadData, refreshToken]);
 
   const jobTitleById = useMemo(() => {
     const map = new Map<string, string>();
@@ -60,6 +61,27 @@ export default function DashboardPage() {
     return map;
   }, [jobs]);
 
+  const filteredCandidates = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (q.length === 0) {
+      return candidates;
+    }
+
+    return candidates.filter((candidate) => {
+      const jobTitle =
+        candidate.jobId !== undefined
+          ? (jobTitleById.get(candidate.jobId) ?? "")
+          : "";
+
+      return (
+        candidate.name.toLowerCase().includes(q) ||
+        candidate.email.toLowerCase().includes(q) ||
+        jobTitle.toLowerCase().includes(q) ||
+        candidate.status.toLowerCase().includes(q)
+      );
+    });
+  }, [candidates, searchQuery, jobTitleById]);
+
   const grouped = useMemo(() => {
     const map = new Map<PipelineStatus, Candidate[]>();
 
@@ -67,7 +89,7 @@ export default function DashboardPage() {
       map.set(column.key, []);
     }
 
-    for (const candidate of candidates) {
+    for (const candidate of filteredCandidates) {
       const status = candidate.status as PipelineStatus;
       const list = map.get(status);
 
@@ -77,7 +99,7 @@ export default function DashboardPage() {
     }
 
     return map;
-  }, [candidates]);
+  }, [filteredCandidates]);
 
   function handleSelectCandidate(candidate: Candidate) {
     setSelectedCandidateId(candidate._id);
@@ -114,65 +136,59 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="font-body flex h-screen flex-col overflow-hidden bg-[#fafaf8] text-[#0a0a0a]">
-      <header className="shrink-0 border-b border-[#e5e5e0] bg-[#fafaf8]/90 px-6 py-5 backdrop-blur-md md:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="font-body text-xs font-semibold tracking-[0.15em] text-[#737373] uppercase">
-              Executive Command Center
-            </p>
-            <h1 className="font-heading text-2xl font-bold tracking-tight text-[#0a0a0a] md:text-3xl">
-              Recruitment Pipeline
-            </h1>
-            <p className="font-body mt-1 text-sm text-[#737373]">
-              {organization?.name} · {user?.name} ({user?.role})
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {user?.role === "super_admin" && (
-              <Link
-                href="/admin/dashboard"
-                className="font-body rounded-full border border-[#1351AA] bg-[rgba(19,81,170,0.1)] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#1351AA] uppercase transition-colors hover:bg-[rgba(19,81,170,0.15)]"
-              >
-                Platform Console
-              </Link>
+    <>
+      <HrHeader />
+
+      <main className="flex min-h-0 flex-1 flex-col">
+        <div className="space-y-2 px-6 pt-6 md:px-8">
+          <p className="font-body text-[10px] font-bold tracking-[0.25em] text-[#737373] uppercase">
+            Executive Command Center
+          </p>
+          <h2 className="font-heading text-4xl font-extrabold tracking-tight text-[#0a0a0a] md:text-5xl">
+            Recruitment Pipeline
+          </h2>
+          <p className="font-body text-sm text-[#333333]">
+            {organization?.name}
+            <span className="mx-2 text-[#e5e5e0]">·</span>
+            <span className="text-[#737373]">
+              {user?.name} ({user?.role})
+            </span>
+            {searchQuery.trim().length > 0 && (
+              <>
+                <span className="mx-2 text-[#e5e5e0]">·</span>
+                <span className="text-[#1351AA]">
+                  {filteredCandidates.length} match
+                  {filteredCandidates.length === 1 ? "" : "es"}
+                </span>
+              </>
             )}
-            <Link
-              href="/dashboard/jobs"
-              className="font-body rounded-full border border-[#e5e5e0] bg-white px-5 py-2.5 text-xs font-semibold tracking-wider text-[#0a0a0a] uppercase transition-colors hover:bg-[#f5f5f0]"
-            >
-              Job Management
-            </Link>
-            <button
-              type="button"
-              onClick={() => void logout()}
-              className="font-body rounded-full bg-[#0a0a0a] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#fafaf8] uppercase transition-opacity hover:opacity-90"
-            >
-              Sign Out
-            </button>
-          </div>
+          </p>
         </div>
-      </header>
 
-      <StatsGrid stats={stats} loading={loading} />
+        <StatsGrid stats={stats} loading={loading} />
 
-      <section className="min-h-0 flex-1 px-6 pb-6 md:px-8">
-        <LayoutGroup>
-          <div className="flex h-[calc(100vh-280px)] gap-3 overflow-hidden">
-            {PIPELINE_COLUMNS.map((column) => (
-              <KanbanColumn
-                key={column.key}
-                status={column.key}
-                label={column.label}
-                candidates={grouped.get(column.key) ?? []}
-                jobTitleById={jobTitleById}
-                scoringThreshold={scoringThreshold}
-                onSelectCandidate={handleSelectCandidate}
-              />
-            ))}
-          </div>
-        </LayoutGroup>
-      </section>
+        <section className="min-h-0 flex-1 px-6 pb-8 md:px-8">
+          <LayoutGroup>
+            <div className="scrollbar-none flex h-[calc(100vh-320px)] min-h-[420px] gap-3 overflow-x-auto overflow-y-hidden pb-2">
+              {PIPELINE_COLUMNS.map((column) => (
+                <div
+                  key={column.key}
+                  className="h-full w-[220px] shrink-0 md:w-[240px] xl:min-w-0 xl:flex-1"
+                >
+                  <KanbanColumn
+                    status={column.key}
+                    label={column.label}
+                    candidates={grouped.get(column.key) ?? []}
+                    jobTitleById={jobTitleById}
+                    scoringThreshold={scoringThreshold}
+                    onSelectCandidate={handleSelectCandidate}
+                  />
+                </div>
+              ))}
+            </div>
+          </LayoutGroup>
+        </section>
+      </main>
 
       <CandidateDrawer
         candidateId={selectedCandidateId}
@@ -182,6 +198,6 @@ export default function DashboardPage() {
         onGenerateAssessment={handleGenerateAssessment}
         onScheduleInvite={handleScheduleInvite}
       />
-    </div>
+    </>
   );
 }

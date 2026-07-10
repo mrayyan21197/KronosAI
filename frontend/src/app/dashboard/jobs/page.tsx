@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { differenceInDays } from "date-fns";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Loader2, Plus } from "lucide-react";
+import { Briefcase, Loader2, Plus } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -13,12 +12,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, type Job } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth.store";
-import { AdminTabNav } from "../components/AdminTabNav";
+import { SpringToggle } from "@/components/editorial/SpringToggle";
+import { HrHeader } from "../components/HrHeader";
+import { useHrShell } from "../components/hr-shell-context";
 import { CreateJobDialog } from "./components/CreateJobDialog";
 
 function expirationLabel(expiresAt: string): { text: string; expired: boolean } {
@@ -37,6 +37,7 @@ function expirationLabel(expiresAt: string): { text: string; expired: boolean } 
 
 export default function JobsPage() {
   const organization = useAuthStore((state) => state.organization);
+  const { searchQuery, refreshToken } = useHrShell();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -57,7 +58,21 @@ export default function JobsPage() {
 
   useEffect(() => {
     void loadJobs();
-  }, [loadJobs]);
+  }, [loadJobs, refreshToken]);
+
+  const filteredJobs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (q.length === 0) {
+      return jobs;
+    }
+
+    return jobs.filter(
+      (job) =>
+        job.title.toLowerCase().includes(q) ||
+        job.assignedInterviewerEmail.toLowerCase().includes(q) ||
+        job.status.toLowerCase().includes(q),
+    );
+  }, [jobs, searchQuery]);
 
   async function handleToggleStatus(job: Job) {
     if (togglingIds.has(job._id)) {
@@ -103,75 +118,64 @@ export default function JobsPage() {
   }
 
   return (
-    <div className="font-body min-h-screen bg-[#fafaf8] text-[#0a0a0a]">
-      <header className="border-b border-[#e5e5e0] bg-[#fafaf8]/90 px-6 py-5 backdrop-blur-md md:px-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="font-body text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase">
-              {organization?.name}
-            </p>
-            <h1 className="font-heading text-4xl font-extrabold tracking-tight text-[#0a0a0a] md:text-5xl">
-              Position Inventory
-            </h1>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="font-body rounded-full border border-[#e5e5e0] bg-white px-5 py-2.5 text-xs font-semibold tracking-wider text-[#0a0a0a] uppercase transition-all duration-200 ease-linear hover:bg-[#f5f5f0]"
-            >
-              Pipeline Board
-            </Link>
-            <button
-              type="button"
-              onClick={() => setDialogOpen(true)}
-              className="font-body inline-flex items-center gap-2 rounded-full bg-[#0a0a0a] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#fafaf8] uppercase transition-all duration-200 ease-linear hover:opacity-90"
-            >
-              <Plus size={16} />
-              Post Position
-            </button>
-          </div>
-        </div>
-        <div className="mx-auto mt-5 max-w-6xl">
-          <AdminTabNav />
-        </div>
-      </header>
+    <>
+      <HrHeader
+        onPrimaryAction={() => setDialogOpen(true)}
+        primaryActionLabel="Post Position"
+      />
 
-      <main className="mx-auto max-w-6xl px-6 py-8 md:px-8">
+      <main className="flex-1 space-y-6 px-6 py-8 pb-36 md:px-8">
+        <div>
+          <p className="font-body text-[10px] font-bold tracking-[0.25em] text-[#737373] uppercase">
+            {organization?.name}
+          </p>
+          <h2 className="font-heading mt-2 text-4xl font-extrabold tracking-tight text-[#0a0a0a] md:text-5xl">
+            Position Inventory
+          </h2>
+          <p className="font-body mt-2 text-sm text-[#333333]">
+            Open and close requisitions, route interviewers, and track lifespan.
+          </p>
+        </div>
+
         <div className="shadow-floating overflow-hidden rounded-[32px] border border-[#e5e5e0] bg-white">
           {loading ? (
             <div className="space-y-3 p-6">
               {Array.from({ length: 5 }).map((_, index) => (
-                <Skeleton key={index} className="h-14 w-full bg-[#e5e5e0]" />
+                <Skeleton
+                  key={index}
+                  className="h-14 w-full rounded-xl bg-[#e5e5e0]"
+                />
               ))}
             </div>
-          ) : jobs.length === 0 ? (
+          ) : filteredJobs.length === 0 ? (
             <p className="font-body p-10 text-center text-sm text-[#737373]">
-              No active requisitions yet. Post your first position to begin
-              intake.
+              {jobs.length === 0
+                ? "No active requisitions yet. Post your first position to begin intake."
+                : "No positions match your search."}
             </p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow className="border-[#e5e5e0] hover:bg-transparent">
-                  <TableHead className="font-body px-6 py-4 text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase">
+                  <TableHead className="font-body px-6 py-4 text-[10px] font-bold tracking-[0.2em] text-[#737373] uppercase">
                     Job Title
                   </TableHead>
-                  <TableHead className="font-body px-6 py-4 text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase">
+                  <TableHead className="font-body px-6 py-4 text-[10px] font-bold tracking-[0.2em] text-[#737373] uppercase">
                     Expiration
                   </TableHead>
-                  <TableHead className="font-body px-6 py-4 text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase">
+                  <TableHead className="font-body px-6 py-4 text-[10px] font-bold tracking-[0.2em] text-[#737373] uppercase">
                     Interviewer
                   </TableHead>
-                  <TableHead className="font-body px-6 py-4 text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase">
+                  <TableHead className="font-body px-6 py-4 text-[10px] font-bold tracking-[0.2em] text-[#737373] uppercase">
                     Status
                   </TableHead>
-                  <TableHead className="font-body px-6 py-4 text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase">
+                  <TableHead className="font-body px-6 py-4 text-[10px] font-bold tracking-[0.2em] text-[#737373] uppercase">
                     Control
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {jobs.map((job) => {
+                {filteredJobs.map((job) => {
                   const expiration = expirationLabel(job.expiresAt);
                   const isOpen = job.status === "open";
                   const isToggling = togglingIds.has(job._id);
@@ -179,17 +183,17 @@ export default function JobsPage() {
                   return (
                     <TableRow
                       key={job._id}
-                      className="border-[#e5e5e0] hover:bg-[#fafaf8]/60"
+                      className="border-[#e5e5e0] transition-colors hover:bg-[#fafaf8]"
                     >
                       <TableCell className="px-6 py-5">
-                        <p className="font-heading text-base font-bold text-[#0a0a0a]">
+                        <p className="font-heading text-base font-extrabold tracking-tight text-[#0a0a0a]">
                           {job.title}
                         </p>
                       </TableCell>
                       <TableCell className="px-6 py-5">
                         <span
                           className={cn(
-                            "font-body inline-flex rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase",
+                            "font-body inline-flex rounded-full px-3 py-1 text-[10px] font-bold tracking-[0.15em] uppercase",
                             expiration.expired
                               ? "bg-red-50 text-red-700"
                               : "bg-[#f5f5f0] text-[#737373]",
@@ -204,9 +208,9 @@ export default function JobsPage() {
                       <TableCell className="px-6 py-5">
                         <span
                           className={cn(
-                            "font-body inline-flex rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase",
+                            "font-body inline-flex rounded-full px-3 py-1 text-[10px] font-bold tracking-[0.15em] uppercase",
                             isOpen
-                              ? "bg-[rgba(16,185,129,0.1)] text-[#047857]"
+                              ? "bg-[rgba(4,120,87,0.1)] text-[#047857]"
                               : "bg-[rgba(115,115,115,0.1)] text-[#404040]",
                           )}
                         >
@@ -215,11 +219,11 @@ export default function JobsPage() {
                       </TableCell>
                       <TableCell className="px-6 py-5">
                         <div className="flex items-center gap-2">
-                          <Switch
+                          <SpringToggle
                             checked={isOpen}
                             disabled={isToggling}
+                            aria-label={`Toggle ${job.title} status`}
                             onCheckedChange={() => void handleToggleStatus(job)}
-                            className="data-checked:bg-[#047857] data-unchecked:bg-[#e5e5e0]"
                           />
                           {isToggling && (
                             <Loader2
@@ -238,11 +242,43 @@ export default function JobsPage() {
         </div>
       </main>
 
+      <footer className="sticky bottom-0 z-20 border-t border-[#e5e5e0] bg-[rgba(250,250,248,0.75)] backdrop-blur-md">
+        <div className="px-6 py-4 md:px-8">
+          <div className="shadow-floating flex flex-col gap-4 rounded-[28px] border border-[#e5e5e0] bg-white/80 p-4 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="flex items-start gap-3">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[rgba(4,120,87,0.1)] text-[#047857]">
+                <Briefcase size={22} strokeWidth={1.75} />
+              </div>
+              <div>
+                <p className="font-body text-[10px] font-bold tracking-[0.2em] text-[#737373] uppercase">
+                  Requisition Panel
+                </p>
+                <p className="font-heading mt-1 text-lg font-extrabold tracking-tight text-[#0a0a0a]">
+                  Publish New Position
+                </p>
+                <p className="font-body mt-0.5 text-sm text-[#737373]">
+                  {jobs.filter((job) => job.status === "open").length} open ·{" "}
+                  {jobs.length} total
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDialogOpen(true)}
+              className="font-body inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0a0a0a] px-5 py-5 text-xs font-bold tracking-[0.15em] text-[#fafaf8] uppercase transition-opacity hover:opacity-90 sm:w-auto sm:min-w-[220px]"
+            >
+              <Plus size={16} />
+              Post Position
+            </button>
+          </div>
+        </div>
+      </footer>
+
       <CreateJobDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         onCreated={() => void loadJobs()}
       />
-    </div>
+    </>
   );
 }

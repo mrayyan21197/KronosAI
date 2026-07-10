@@ -1,15 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/auth.store";
 import type { Organization } from "@/types/auth";
-import { AdminTabNav } from "../components/AdminTabNav";
+import { SpringToggle } from "@/components/editorial/SpringToggle";
+import { HrHeader } from "../components/HrHeader";
+import { useHrShell } from "../components/hr-shell-context";
 
 const ADMIN_ROLES = new Set(["super_admin", "manager"]);
 
@@ -17,6 +17,7 @@ export default function SettingsPage() {
   const user = useAuthStore((state) => state.user);
   const organization = useAuthStore((state) => state.organization);
   const setOrganization = useAuthStore((state) => state.setOrganization);
+  const { refreshToken } = useHrShell();
 
   const [threshold, setThreshold] = useState(
     organization?.scoringThreshold ?? 70,
@@ -32,7 +33,7 @@ export default function SettingsPage() {
       setThreshold(organization.scoringThreshold);
       setPiiEnabled(organization.piiScrubbingEnabled);
     }
-  }, [organization]);
+  }, [organization, refreshToken]);
 
   const canManage = user !== null && ADMIN_ROLES.has(user.role);
 
@@ -91,30 +92,22 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="font-body min-h-screen bg-[#fafaf8] text-[#0a0a0a]">
-      <header className="border-b border-[#e5e5e0] bg-[#fafaf8]/90 px-6 py-5 backdrop-blur-md md:px-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="font-body text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase">
-              {organization?.name}
-            </p>
-            <h1 className="font-heading text-4xl font-extrabold tracking-tight text-[#0a0a0a] md:text-5xl">
-              Organization Settings
-            </h1>
-          </div>
-          <Link
-            href="/dashboard"
-            className="font-body rounded-full border border-[#e5e5e0] bg-white px-5 py-2.5 text-xs font-semibold tracking-wider text-[#0a0a0a] uppercase transition-all duration-200 ease-linear hover:bg-[#f5f5f0]"
-          >
-            Pipeline Board
-          </Link>
-        </div>
-        <div className="mx-auto mt-5 max-w-6xl">
-          <AdminTabNav />
-        </div>
-      </header>
+    <>
+      <HrHeader />
 
-      <main className="mx-auto max-w-6xl px-6 py-8 md:px-8">
+      <main className="flex-1 space-y-6 px-6 py-8 md:px-8">
+        <div>
+          <p className="font-body text-[10px] font-bold tracking-[0.25em] text-[#737373] uppercase">
+            {organization?.name}
+          </p>
+          <h2 className="font-heading mt-2 text-4xl font-extrabold tracking-tight text-[#0a0a0a] md:text-5xl">
+            Organization Settings
+          </h2>
+          <p className="font-body mt-2 max-w-2xl text-sm text-[#333333]">
+            Configure shortlist automation and PII scrubbing for this workspace.
+          </p>
+        </div>
+
         {!canManage ? (
           <div className="shadow-floating flex flex-col items-center rounded-[32px] border border-[#e5e5e0] bg-white px-8 py-16 text-center">
             <ShieldAlert
@@ -122,9 +115,9 @@ export default function SettingsPage() {
               strokeWidth={1.5}
               className="mb-4 text-[#737373]"
             />
-            <h2 className="font-heading text-2xl font-bold text-[#0a0a0a]">
+            <h3 className="font-heading text-2xl font-extrabold tracking-tight text-[#0a0a0a]">
               Access Restricted
-            </h2>
+            </h3>
             <p className="font-body mt-3 max-w-md text-sm leading-relaxed text-[#737373]">
               Organization configuration is limited to super administrators and
               managers. Contact your workspace admin if you need changes to
@@ -134,10 +127,10 @@ export default function SettingsPage() {
         ) : (
           <div className="space-y-6">
             <section className="shadow-floating rounded-[32px] border border-[#e5e5e0] bg-white p-8">
-              <p className="font-body text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase">
+              <p className="font-body text-[10px] font-bold tracking-[0.2em] text-[#737373] uppercase">
                 Auto-Shortlist Threshold
               </p>
-              <p className="font-body mt-2 max-w-2xl text-sm leading-relaxed text-[#737373]">
+              <p className="font-body mt-2 max-w-2xl text-sm leading-relaxed text-[#333333]">
                 Candidates scoring at or above this fit minimum are automatically
                 moved to the Shortlisted lane. Scores below remain in Evaluated
                 for manual review.
@@ -165,28 +158,28 @@ export default function SettingsPage() {
             <section className="shadow-floating rounded-[32px] border border-[#e5e5e0] bg-white p-8">
               <div className="flex flex-wrap items-start justify-between gap-6">
                 <div className="max-w-2xl">
-                  <p className="font-body text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase">
+                  <p className="font-body text-[10px] font-bold tracking-[0.2em] text-[#737373] uppercase">
                     PII Anonymization Firewall
                   </p>
-                  <p className="font-body mt-2 text-sm leading-relaxed text-[#737373]">
+                  <p className="font-body mt-2 text-sm leading-relaxed text-[#333333]">
                     When enabled, incoming resume text is scrubbed of names,
                     contact details, and locations before AI evaluation—reducing
                     structural hiring bias during parsing.
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Switch
+                  <SpringToggle
                     checked={piiEnabled}
                     disabled={savingPii}
+                    aria-label="Toggle PII anonymization"
                     onCheckedChange={(checked) => void handlePiiToggle(checked)}
-                    className="data-checked:bg-[#047857] data-unchecked:bg-[#e5e5e0]"
                   />
                   {savingPii && (
                     <Loader2 size={16} className="animate-spin text-[#737373]" />
                   )}
                 </div>
               </div>
-              <p className="font-body mt-4 text-xs font-semibold tracking-wide text-[#737373] uppercase">
+              <p className="font-body mt-4 text-[10px] font-bold tracking-[0.15em] text-[#737373] uppercase">
                 Status:{" "}
                 <span className={piiEnabled ? "text-[#047857]" : "text-[#404040]"}>
                   {piiEnabled ? "Active" : "Inactive"}
@@ -196,6 +189,6 @@ export default function SettingsPage() {
           </div>
         )}
       </main>
-    </div>
+    </>
   );
 }

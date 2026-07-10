@@ -21,6 +21,9 @@ type TenantTableProps = {
   onRowSelect: (tenant: AdminTenant, detail: AdminTenantDetail | null) => void;
 };
 
+const headerCell =
+  "font-body px-6 py-4 text-xs font-semibold tracking-[0.15em] text-[#737373] uppercase";
+
 export function TenantTable({
   refreshKey,
   onRowSelect,
@@ -72,7 +75,7 @@ export function TenantTable({
     return (
       <div className="space-y-3 p-6">
         {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-14 w-full bg-[#e5e5e0]" />
+          <Skeleton key={index} className="h-14 w-full rounded-xl bg-[#e5e5e0]" />
         ))}
       </div>
     );
@@ -90,21 +93,11 @@ export function TenantTable({
     <Table>
       <TableHeader>
         <TableRow className="border-[#e5e5e0] hover:bg-transparent">
-          <TableHead className="font-body px-6 py-4 text-xs font-bold tracking-[0.25em] text-neutral-500 uppercase">
-            Organization
-          </TableHead>
-          <TableHead className="font-body px-6 py-4 text-xs font-bold tracking-[0.25em] text-neutral-500 uppercase">
-            Tenant Slug
-          </TableHead>
-          <TableHead className="font-body px-6 py-4 text-xs font-bold tracking-[0.25em] text-neutral-500 uppercase">
-            Provisioned
-          </TableHead>
-          <TableHead className="font-body px-6 py-4 text-xs font-bold tracking-[0.25em] text-neutral-500 uppercase">
-            Root HR Email
-          </TableHead>
-          <TableHead className="font-body px-6 py-4 text-xs font-bold tracking-[0.25em] text-neutral-500 uppercase">
-            Vacancies
-          </TableHead>
+          <TableHead className={headerCell}>Organization</TableHead>
+          <TableHead className={headerCell}>Tenant Slug</TableHead>
+          <TableHead className={headerCell}>Provisioned</TableHead>
+          <TableHead className={headerCell}>Root HR Email</TableHead>
+          <TableHead className={headerCell}>Vacancies</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -114,20 +107,20 @@ export function TenantTable({
           return (
             <TableRow
               key={tenant._id}
-              className="cursor-pointer border-[#e5e5e0] hover:bg-[#fafaf8]/80"
+              className="cursor-pointer border-[#e5e5e0] transition-colors hover:bg-[#fafaf8]"
               onClick={() => void handleRowClick(tenant)}
             >
               <TableCell className="px-6 py-5">
                 <div className="flex items-center gap-3">
-                  <p className="font-heading text-base font-bold text-[#0a0a0a]">
+                  <p className="font-heading text-base font-extrabold tracking-tight text-[#0a0a0a]">
                     {tenant.name}
                   </p>
-                  <span className="font-body rounded-full bg-[rgba(19,81,170,0.1)] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#1351AA] uppercase">
+                  <span className="font-body rounded-full border border-[#e5e5e0] bg-[#fafaf8] px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#737373] uppercase">
                     Tenant
                   </span>
                 </div>
               </TableCell>
-              <TableCell className="font-mono px-6 py-5 text-sm text-[#0a0a0a]">
+              <TableCell className="font-mono px-6 py-5 text-sm text-[#333333]">
                 {tenant.slug}
               </TableCell>
               <TableCell className="font-body px-6 py-5 text-sm font-medium text-[#737373]">
@@ -138,7 +131,7 @@ export function TenantTable({
               </TableCell>
               <TableCell className="px-6 py-5">
                 <div className="flex items-center gap-2">
-                  <span className="font-heading text-lg font-extrabold text-[#0a0a0a]">
+                  <span className="font-heading text-lg font-extrabold tracking-tight text-[#0a0a0a]">
                     {tenant.activeVacancies}
                   </span>
                   {isLoadingRow && (

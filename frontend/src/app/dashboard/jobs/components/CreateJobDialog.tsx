@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { api } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { FloatingLabelInput } from "@/components/editorial/FloatingLabelInput";
 import {
   createJobSchema,
   defaultCreateJobValues,
@@ -33,11 +33,8 @@ type CreateJobDialogProps = {
   onCreated: () => void;
 };
 
-const fieldClassName =
-  "font-body h-12 w-full rounded-xl border border-[#e5e5e0] bg-white px-4 text-sm text-[#0a0a0a] outline-none transition-all placeholder:text-[#737373] focus:border-transparent focus:ring-2 focus:ring-[#0a0a0a] focus:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
-
 const textareaClassName =
-  "font-body min-h-28 w-full rounded-xl border border-[#e5e5e0] bg-white px-4 py-3 text-sm text-[#0a0a0a] outline-none transition-all placeholder:text-[#737373] focus:border-transparent focus:ring-2 focus:ring-[#0a0a0a] focus:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
+  "font-body min-h-28 w-full rounded-xl border border-[#e5e5e0] bg-white px-5 py-3 text-sm text-[#333333] outline-none transition-all placeholder:text-[#737373] focus:border-transparent focus:ring-2 focus:ring-[#0a0a0a] disabled:cursor-not-allowed disabled:opacity-50";
 
 export function CreateJobDialog({
   open,
@@ -54,6 +51,11 @@ export function CreateJobDialog({
     resolver: zodResolver(createJobSchema),
     defaultValues: defaultCreateJobValues,
   });
+
+  const titleReg = register("title");
+  const requirementsReg = register("requirements");
+  const descriptionReg = register("description");
+  const interviewerReg = register("assignedInterviewerEmail");
 
   async function onSubmit(values: CreateJobFormValues) {
     try {
@@ -87,43 +89,32 @@ export function CreateJobDialog({
           <DialogTitle className="font-heading text-2xl font-extrabold tracking-tight text-[#0a0a0a]">
             Post New Position
           </DialogTitle>
-          <DialogDescription className="font-body text-sm text-[#737373]">
+          <DialogDescription className="font-body text-sm text-[#333333]">
             Define role requirements and interviewer routing for this opening.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-4 space-y-5">
-          <div>
-            <label
-              htmlFor="title"
-              className="font-body mb-2 block text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase"
-            >
-              Job Title
-            </label>
-            <input
-              id="title"
-              {...register("title")}
-              disabled={isSubmitting}
-              className={fieldClassName}
-              placeholder="Senior Platform Engineer"
-            />
-            {errors.title && (
-              <p className="font-body mt-1.5 text-xs text-red-600">
-                {errors.title.message}
-              </p>
-            )}
-          </div>
+          <FloatingLabelInput
+            label="Job Title"
+            disabled={isSubmitting}
+            error={errors.title?.message}
+            {...titleReg}
+            onChange={(event) => {
+              void titleReg.onChange(event);
+            }}
+          />
 
           <div>
             <label
               htmlFor="requirements"
-              className="font-body mb-2 block text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase"
+              className="font-body mb-2 block text-[10px] font-bold tracking-[0.2em] text-[#737373] uppercase"
             >
               Full Requirements Spectrum
             </label>
             <textarea
               id="requirements"
-              {...register("requirements")}
+              {...requirementsReg}
               disabled={isSubmitting}
               className={textareaClassName}
               placeholder="• 5+ years Node.js&#10;• BullMQ / Redis experience&#10;• ..."
@@ -138,13 +129,13 @@ export function CreateJobDialog({
           <div>
             <label
               htmlFor="description"
-              className="font-body mb-2 block text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase"
+              className="font-body mb-2 block text-[10px] font-bold tracking-[0.2em] text-[#737373] uppercase"
             >
               Comprehensive Description
             </label>
             <textarea
               id="description"
-              {...register("description")}
+              {...descriptionReg}
               disabled={isSubmitting}
               className={textareaClassName}
               placeholder="Describe the corporate role objectives and team context..."
@@ -156,30 +147,19 @@ export function CreateJobDialog({
             )}
           </div>
 
-          <div>
-            <label
-              htmlFor="assignedInterviewerEmail"
-              className="font-body mb-2 block text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase"
-            >
-              Assigned Technical Interviewer Email
-            </label>
-            <input
-              id="assignedInterviewerEmail"
-              type="email"
-              {...register("assignedInterviewerEmail")}
-              disabled={isSubmitting}
-              className={fieldClassName}
-              placeholder="interviewer@company.com"
-            />
-            {errors.assignedInterviewerEmail && (
-              <p className="font-body mt-1.5 text-xs text-red-600">
-                {errors.assignedInterviewerEmail.message}
-              </p>
-            )}
-          </div>
+          <FloatingLabelInput
+            label="Assigned Technical Interviewer Email"
+            type="email"
+            disabled={isSubmitting}
+            error={errors.assignedInterviewerEmail?.message}
+            {...interviewerReg}
+            onChange={(event) => {
+              void interviewerReg.onChange(event);
+            }}
+          />
 
           <div>
-            <p className="font-body mb-2 text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase">
+            <p className="font-body mb-2 text-[10px] font-bold tracking-[0.2em] text-[#737373] uppercase">
               Active Lifespan Duration
             </p>
             <Controller
@@ -189,13 +169,13 @@ export function CreateJobDialog({
                 <Select
                   value={String(field.value)}
                   onValueChange={(value) =>
-                    field.onChange(Number(value) as CreateJobFormValues["durationInDays"])
+                    field.onChange(
+                      Number(value) as CreateJobFormValues["durationInDays"],
+                    )
                   }
                   disabled={isSubmitting}
                 >
-                  <SelectTrigger
-                    className={cn(fieldClassName, "h-12 w-full justify-between")}
-                  >
+                  <SelectTrigger className="font-body h-14 w-full justify-between rounded-xl border-[#e5e5e0] bg-white">
                     <SelectValue placeholder="Select duration" />
                   </SelectTrigger>
                   <SelectContent>
@@ -218,7 +198,7 @@ export function CreateJobDialog({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="font-body flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0a0a0a] text-sm font-semibold tracking-wider text-[#fafaf8] uppercase transition-all duration-200 ease-linear hover:opacity-90 disabled:pointer-events-none disabled:opacity-60"
+            className="font-body flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0a0a0a] text-xs font-bold tracking-[0.15em] text-[#fafaf8] uppercase transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:opacity-90 disabled:pointer-events-none disabled:opacity-60"
           >
             {isSubmitting ? (
               <>

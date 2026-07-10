@@ -30,6 +30,12 @@ type CandidateDrawerProps = {
   onScheduleInvite: (candidateId: string) => Promise<void>;
 };
 
+const sectionLabel =
+  "font-body mb-3 text-xs font-semibold tracking-[0.15em] text-[#737373] uppercase";
+
+const primaryButton =
+  "font-body rounded-full bg-[#0a0a0a] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#fafaf8] uppercase transition-opacity hover:opacity-90";
+
 export function CandidateDrawer({
   candidateId,
   open,
@@ -103,31 +109,32 @@ export function CandidateDrawer({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="max-w-2xl overflow-y-auto rounded-l-[32px] border-l border-[#e5e5e0] bg-white p-8 text-[#0a0a0a] shadow-floating sm:max-w-2xl"
+        className="shadow-floating max-w-2xl overflow-y-auto rounded-l-[32px] border-l border-[#e5e5e0] bg-white p-8 text-[#0a0a0a] sm:max-w-2xl"
       >
         {loading || candidate === null ? (
           <div className="space-y-6 pt-4">
-            <Skeleton className="h-8 w-48 bg-[#e5e5e0]" />
-            <Skeleton className="h-4 w-64 bg-[#e5e5e0]" />
-            <Skeleton className="h-32 w-full bg-[#e5e5e0]" />
-            <Skeleton className="h-48 w-full bg-[#e5e5e0]" />
+            <Skeleton className="h-8 w-48 rounded-xl bg-[#e5e5e0]" />
+            <Skeleton className="h-4 w-64 rounded-full bg-[#e5e5e0]" />
+            <Skeleton className="h-32 w-full rounded-[32px] bg-[#e5e5e0]" />
+            <Skeleton className="h-48 w-full rounded-[32px] bg-[#e5e5e0]" />
           </div>
         ) : (
           <>
             <SheetHeader className="border-b border-[#e5e5e0] pb-6">
-              <SheetTitle className="font-heading text-2xl font-bold text-[#0a0a0a]">
+              <p className="font-body text-xs font-semibold tracking-[0.15em] text-[#737373] uppercase">
+                Candidate Profile
+              </p>
+              <SheetTitle className="font-heading text-2xl font-extrabold tracking-tight text-[#0a0a0a] md:text-3xl">
                 {candidate.name}
               </SheetTitle>
-              <SheetDescription className="font-body text-sm text-[#737373]">
+              <SheetDescription className="font-body text-sm font-medium text-[#737373]">
                 {candidate.email}
               </SheetDescription>
             </SheetHeader>
 
             <div className="mt-6 space-y-8">
               <section>
-                <p className="font-body mb-3 text-xs font-semibold tracking-[0.15em] text-[#737373] uppercase">
-                  Pipeline Stage
-                </p>
+                <p className={sectionLabel}>Pipeline Stage</p>
                 <Select
                   value={candidate.status}
                   onValueChange={(value) =>
@@ -135,10 +142,10 @@ export function CandidateDrawer({
                   }
                   disabled={updatingStatus}
                 >
-                  <SelectTrigger className="font-body h-12 rounded-xl border-[#e5e5e0] bg-white">
+                  <SelectTrigger className="font-body h-12 rounded-xl border-[#e5e5e0] bg-white text-[#333333]">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="rounded-xl border-[#e5e5e0] bg-white">
                     {PIPELINE_COLUMNS.map((column) => (
                       <SelectItem key={column.key} value={column.key}>
                         {column.label}
@@ -156,12 +163,10 @@ export function CandidateDrawer({
 
               {(candidate.aiSummary || candidate.matchScore !== undefined) && (
                 <section>
-                  <p className="font-body mb-3 text-xs font-semibold tracking-[0.15em] text-[#737373] uppercase">
-                    AI Context
-                  </p>
+                  <p className={sectionLabel}>AI Context</p>
                   <div className="font-body space-y-4 rounded-[32px] border border-[#e5e5e0] bg-[#fafaf8] p-5 text-base leading-relaxed text-[#333333]">
                     {candidate.matchScore !== undefined && (
-                      <p className="font-heading text-2xl font-extrabold tracking-tighter text-[#0a0a0a]">
+                      <p className="font-heading text-2xl font-extrabold tracking-tight text-[#0a0a0a]">
                         {Math.round(candidate.matchScore)}
                         <span className="font-body text-sm font-semibold text-[#737373]">
                           {" "}
@@ -180,9 +185,7 @@ export function CandidateDrawer({
 
               {candidate.rawResumeText && (
                 <section>
-                  <p className="font-body mb-3 text-xs font-semibold tracking-[0.15em] text-[#737373] uppercase">
-                    Raw Diagnostics
-                  </p>
+                  <p className={sectionLabel}>Raw Diagnostics</p>
                   <pre className="font-body max-h-56 overflow-y-auto rounded-xl border border-[#e5e5e0] bg-[#fafaf8] p-4 text-xs leading-relaxed whitespace-pre-wrap text-[#333333]">
                     {candidate.rawResumeText}
                   </pre>
@@ -191,12 +194,10 @@ export function CandidateDrawer({
 
               {candidate.assessment?.completedAt && (
                 <section className="space-y-4">
-                  <p className="font-body text-xs font-semibold tracking-[0.15em] text-[#737373] uppercase">
-                    Assessment Summary
-                  </p>
+                  <p className={sectionLabel}>Assessment Summary</p>
 
-                  <div className="glass shadow-floating rounded-[32px] p-5">
-                    <p className="font-heading text-3xl font-extrabold tracking-tighter text-[#0a0a0a]">
+                  <div className="glass shadow-floating rounded-[32px] border border-[#e5e5e0] p-5">
+                    <p className="font-heading text-3xl font-extrabold tracking-tight text-[#0a0a0a]">
                       {candidate.assessment.aiScore ?? "—"}
                       <span className="font-body text-sm font-semibold text-[#737373]">
                         {" "}
@@ -214,7 +215,7 @@ export function CandidateDrawer({
                           {candidate.assessment.securityFlags.map((flag) => (
                             <span
                               key={flag}
-                              className="font-body rounded-full border border-[#e5e5e0] bg-white px-3 py-1 text-[10px] font-semibold tracking-wide text-[#737373] uppercase"
+                              className="font-body rounded-full border border-[#e5e5e0] bg-white px-3 py-1 text-[10px] font-semibold tracking-wider text-[#737373] uppercase"
                             >
                               {flag}
                             </span>
@@ -236,10 +237,10 @@ export function CandidateDrawer({
                               key={question.id}
                               className="rounded-xl border border-[#e5e5e0] bg-white p-4"
                             >
-                              <p className="font-body text-xs font-semibold tracking-wide text-[#737373] uppercase">
+                              <p className="font-body text-xs font-semibold tracking-[0.15em] text-[#737373] uppercase">
                                 {question.type} question
                               </p>
-                              <p className="font-heading mt-2 text-sm font-bold text-[#0a0a0a]">
+                              <p className="font-heading mt-2 text-sm font-extrabold tracking-tight text-[#0a0a0a]">
                                 {question.text}
                               </p>
                               <p className="font-body mt-3 text-sm leading-relaxed text-[#333333]">
@@ -258,9 +259,7 @@ export function CandidateDrawer({
               {candidate.status === "interview_scheduled" &&
                 candidate.interviewerMeetingLink && (
                   <section className="rounded-[32px] border border-[#e5e5e0] bg-[#fafaf8] p-5">
-                    <p className="font-body mb-2 text-xs font-semibold tracking-[0.15em] text-[#737373] uppercase">
-                      Interview
-                    </p>
+                    <p className={sectionLabel}>Interview</p>
                     {candidate.interviewTime && (
                       <p className="font-body mb-4 text-sm text-[#333333]">
                         Scheduled for{" "}
@@ -271,7 +270,7 @@ export function CandidateDrawer({
                       href={candidate.interviewerMeetingLink}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-body inline-flex rounded-full bg-[#0a0a0a] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#fafaf8] uppercase transition-opacity hover:opacity-90"
+                      className={primaryButton}
                     >
                       Join as Interviewer
                     </a>
@@ -287,7 +286,7 @@ export function CandidateDrawer({
                   <button
                     type="button"
                     onClick={() => void onGenerateAssessment(candidate._id)}
-                    className="font-body rounded-full bg-[#0a0a0a] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#fafaf8] uppercase transition-opacity hover:opacity-90"
+                    className={primaryButton}
                   >
                     Send Assessment
                   </button>
@@ -296,7 +295,7 @@ export function CandidateDrawer({
                   <button
                     type="button"
                     onClick={() => void onScheduleInvite(candidate._id)}
-                    className="font-body rounded-full bg-[#0a0a0a] px-5 py-2.5 text-xs font-semibold tracking-wider text-[#fafaf8] uppercase transition-opacity hover:opacity-90"
+                    className={primaryButton}
                   >
                     Send Interview Invite
                   </button>

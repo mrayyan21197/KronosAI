@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuthStore } from "@/store/auth.store";
 import DashboardLoading from "./loading";
+import { HrShellProvider } from "./components/hr-shell-context";
+import { HrSidebar } from "./components/HrSidebar";
 
 export default function DashboardLayout({
   children,
@@ -26,5 +28,12 @@ export default function DashboardLayout({
     return <DashboardLoading />;
   }
 
-  return <>{children}</>;
+  return (
+    <HrShellProvider>
+      <div className="font-body min-h-screen bg-[#fafaf8] text-[#0a0a0a]">
+        <HrSidebar />
+        <div className="flex min-h-screen flex-col lg:pl-64">{children}</div>
+      </div>
+    </HrShellProvider>
+  );
 }

@@ -35,10 +35,10 @@ export function SystemLog({ refreshKey }: SystemLogProps) {
 
   return (
     <section className="shadow-floating rounded-[32px] border border-[#e5e5e0] bg-white p-8">
-      <p className="font-body text-xs font-bold tracking-[0.25em] text-neutral-500 uppercase">
+      <p className="font-body text-xs font-semibold tracking-[0.15em] text-[#737373] uppercase">
         Infrastructure Audit Trail
       </p>
-      <h2 className="font-heading mt-2 text-2xl font-extrabold tracking-tight text-[#0a0a0a] uppercase">
+      <h2 className="font-heading mt-2 text-2xl font-extrabold tracking-tight text-[#0a0a0a]">
         System Activity Console
       </h2>
 
@@ -46,7 +46,7 @@ export function SystemLog({ refreshKey }: SystemLogProps) {
         {loading ? (
           <div className="space-y-2">
             {Array.from({ length: 6 }).map((_, index) => (
-              <Skeleton key={index} className="h-4 w-full bg-[#e5e5e0]" />
+              <Skeleton key={index} className="h-4 w-full rounded-full bg-[#e5e5e0]" />
             ))}
           </div>
         ) : logs.length === 0 ? (
@@ -54,13 +54,15 @@ export function SystemLog({ refreshKey }: SystemLogProps) {
             No platform events recorded yet.
           </p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="space-y-3">
             {logs.map((entry) => (
               <li
                 key={entry._id}
-                className="font-body text-[0.85rem] leading-relaxed font-medium text-[#0a0a0a]"
+                className="font-body border-b border-[#e5e5e0] pb-3 text-[0.85rem] leading-relaxed font-medium text-[#333333] last:border-b-0 last:pb-0"
               >
-                <span className="text-[#737373]">[{entry.timestamp}]</span>{" "}
+                <span className="text-xs font-semibold tracking-[0.15em] text-[#737373] uppercase">
+                  [{entry.timestamp}]
+                </span>{" "}
                 {entry.message}
               </li>
             ))}

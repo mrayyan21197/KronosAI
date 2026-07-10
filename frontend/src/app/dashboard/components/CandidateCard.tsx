@@ -37,34 +37,40 @@ export function CandidateCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={springEntrance}
-      whileHover={{ y: -4, scale: 1.01 }}
+      whileHover={{ y: -4 }}
       onClick={() => onSelect(candidate)}
-      className="shadow-floating w-full rounded-xl border border-[#e5e5e0] bg-white p-4 text-left transition-shadow hover:shadow-[0_12px_40px_-8px_rgba(0,0,0,0.1)]"
+      className="shadow-floating shadow-floating-hover w-full rounded-xl border border-[#e5e5e0] bg-white p-4 text-left hover:-translate-y-1"
     >
-      <p className="font-heading text-base leading-tight font-bold text-[#0a0a0a]">
-        {candidate.name}
-      </p>
-      <p className="font-body mt-1 text-[11px] tracking-wide text-[#737373]">
-        {dateLabel}
-      </p>
-      <span className="font-body mt-3 inline-block rounded-full border border-[#e5e5e0] bg-[#fafaf8] px-2.5 py-1 text-[10px] font-semibold tracking-wide text-[#737373] uppercase">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="font-heading truncate text-base leading-tight font-extrabold tracking-tight text-[#0a0a0a]">
+            {candidate.name}
+          </p>
+          <p className="font-body mt-1 text-[11px] font-medium tracking-wide text-[#737373]">
+            {dateLabel}
+          </p>
+        </div>
+
+        {score !== undefined && (
+          <div className="shrink-0 text-right">
+            <p
+              className={cn(
+                "font-heading text-xl leading-none font-extrabold tracking-tight",
+                aboveThreshold ? "text-[#0a0a0a]" : "text-[#737373]",
+              )}
+            >
+              {Math.round(score)}
+            </p>
+            <p className="font-body mt-1 text-[10px] font-semibold tracking-[0.15em] text-[#737373] uppercase">
+              Fit
+            </p>
+          </div>
+        )}
+      </div>
+
+      <span className="font-body mt-3 inline-flex max-w-full truncate rounded-full border border-[#e5e5e0] bg-[#fafaf8] px-2.5 py-1 text-[10px] font-semibold tracking-wider text-[#737373] uppercase">
         {jobTitle}
       </span>
-      {score !== undefined && (
-        <p className="font-heading mt-3 text-lg font-extrabold tracking-tight">
-          <span
-            className={cn(
-              aboveThreshold ? "text-[#0a0a0a]" : "text-[#737373]",
-            )}
-          >
-            {Math.round(score)}
-          </span>
-          <span className="font-body text-xs font-semibold text-[#737373]">
-            {" "}
-            / 100
-          </span>
-        </p>
-      )}
     </motion.button>
   );
 }
